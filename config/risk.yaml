@@ -1,0 +1,33 @@
+# Risk — stable multi-regime (size vừa phải, DD control)
+max_open_positions: 6
+risk_per_trade_pct: 0.005
+max_total_exposure_pct: 4.0
+default_leverage: 5
+max_leverage: 5
+min_risk_reward: 1.2
+max_daily_loss_pct: 0.03
+max_drawdown_pct: 0.18
+max_position_notional_pct: 0.25
+
+strategy_trade_style:
+  TrendFibVWAP: swing
+  VolumeProfilePOC: day
+  DayConfluence: day
+  LiqSweepPDSupertrend: scalp
+
+hold_profiles:
+  scalp:
+    max_hold_minutes: 240
+  day:
+    max_hold_minutes: 1440
+  swing:
+    max_hold_minutes: 4320
+
+dynamic_risk:
+  enabled: true
+  dd_pause_pct: 0.22
+  reduce_size_dd_pct: 0.12
+  size_factor_when_dd: 0.5
+
+# Snapshot max-hold (nếu risk_gate hỗ trợ)
+max_hold_check: true

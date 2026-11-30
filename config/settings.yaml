@@ -1,0 +1,131 @@
+# ============================================================
+# STABLE PACK — multi-regime + regime_gate tuned (adx 22/18)
+# Strategies: TrendFibVWAP, VolumeProfilePOC, DayConfluence,
+#             LiqSweepPDSupertrend (15m short)
+# ============================================================
+mode: testnet
+exchange: binance
+market_type: future
+margin_mode: cross
+default_leverage: 5
+
+# Quét
+symbols: []
+top_n: 40
+quote: USDT
+excluded_symbols: []
+timeframes:
+  - 15m
+  - 1h
+  - 4h
+
+enabled_strategies:
+  - TrendFibVWAP
+  - VolumeProfilePOC
+  - DayConfluence
+  - LiqSweepPDSupertrend
+
+strategy_timeframes:
+  TrendFibVWAP: [1h, 4h]
+  VolumeProfilePOC: [1h, 4h]
+  DayConfluence: [1h]
+  LiqSweepPDSupertrend: [15m]
+
+strategy_params:
+  TrendFibVWAP:
+    enable_long: true
+    enable_short: true
+    require_trend: true
+    require_vwap: false
+    min_score: 2
+    rr: 1.6
+    sl_buffer_atr: 0.55
+    ema_fast: 21
+    ema_slow: 50
+    ema_trend: 200
+    ema9: 9
+    vwap_window: 48
+    swing_lookback: 50
+    fib_lo: 0.5
+    fib_hi: 0.786
+    vol_filter: true
+    rsi_filter: false
+    regime_gate: true
+    regime_adx_min: 22
+    regime_adx_range_max: 18
+    regime_block_range: true
+
+  VolumeProfilePOC:
+    enable_long: true
+    enable_short: true
+    profile_bars: 48
+    n_bins: 36
+    min_away_atr: 0.7
+    touch_pct: 0.002
+    first_test_only: false
+    require_reject_candle: true
+    rr: 1.6
+    sl_buffer_atr: 0.55
+    min_poc_vol_share: 0.03
+    use_va_filter: false
+    regime_gate: true
+    regime_adx_min: 22
+    regime_adx_range_max: 18
+    regime_block_range: true
+
+  DayConfluence:
+    enable_long: true
+    enable_short: true
+    allow_trend: true
+    allow_range: false
+    min_score: 2
+    rr: 1.5
+    adx_trend_min: 22
+
+  LiqSweepPDSupertrend:
+    enable_long: false
+    enable_short: true
+    atr_period: 14
+    st_factor: 3.5
+    sweep_lookback: 30
+    pd_lookback: 50
+    discount_max: 0.35
+    premium_min: 0.65
+    min_score: 2
+    require_st: true
+    require_sweep: false
+    require_pd: true
+    only_st_flip: false
+    rr: 1.6
+    sl_buffer_atr: 0.45
+    min_atr_pct: 0.0012
+
+# Signal refine
+signal_refine:
+  enabled: true
+  htf_bias_enabled: true
+  htf_timeframe: "4h"
+  htf_ema_fast: 21
+  htf_ema_slow: 50
+  consensus_enabled: false
+  bias_trigger_enabled: false
+  killzone_enabled: false
+  mtf_enabled: false
+
+# ML: chỉ collect, không filter
+ml:
+  enabled: true
+  collect_only: true
+  filter_enabled: false
+
+# Discord / loop
+scan_interval_sec: 45
+status_interval_sec: 30
+discord:
+  enabled: true
+  command_prefix: "!"
+
+# Order style
+protective_orders:
+  tp_type: LIMIT
+  sl_type: STOP_MARKET

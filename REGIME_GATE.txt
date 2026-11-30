@@ -1,0 +1,22 @@
+Regime gate đã gắn vào code:
+- agents/strategies/regime_gate.py
+- agents/strategies/trend_fib_vwap.py  (detect_regime + allow_side)
+- agents/strategies/volume_profile_poc.py
+
+Hành vi khi regime_gate: true (mặc định trong strategy):
+- ADX thấp / sideway → không vào lệnh
+- regime up → chỉ LONG
+- regime down → chỉ SHORT
+
+Tắt: strategy_params.TrendFibVWAP.regime_gate: false
+
+settings.yaml nên có:
+  TrendFibVWAP:
+    regime_gate: true
+    regime_adx_min: 20
+    regime_adx_range_max: 18
+    enable_long: true   # uptrend
+    enable_short: true
+  VolumeProfilePOC:
+    regime_gate: true
+    ...

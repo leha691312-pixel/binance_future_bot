@@ -1,0 +1,117 @@
+# ====================== MULTI-REGIME SETTINGS ======================
+# Long + Short + HTF bias + DayConfluence
+# Regime: up → long only | down → short only | range → đứng ngoài (ADX)
+# mode: paper | testnet | live
+
+mode: testnet
+
+top_n: 40
+min_quote_volume_top: 500000
+
+timeframes:
+  - "1h"
+  - "4h"
+
+scan_interval_seconds: 120
+scan_parallel: true
+scan_workers: 4
+margin_mode: cross
+excluded_symbols: []
+
+enabled_strategies:
+  - TrendFibVWAP
+  - VolumeProfilePOC
+  - DayConfluence
+
+strategy_timeframes:
+  TrendFibVWAP: ["1h", "4h"]
+  VolumeProfilePOC: ["1h", "4h"]
+  DayConfluence: ["1h"]
+
+strategy_params:
+  TrendFibVWAP:
+    ema_fast: 21
+    ema_slow: 50
+    ema_trend: 200
+    ema9: 9
+    vwap_window: 48
+    touch_pct: 0.0025
+    pullback_lookback: 5
+    swing_lookback: 50
+    fib_lo: 0.5
+    fib_hi: 0.786
+    min_score: 2
+    require_trend: true
+    require_vwap: false
+    rr: 1.6
+    sl_buffer_atr: 0.55
+    atr_period: 14
+    min_atr_pct: 0.0015
+    enable_long: true
+    enable_short: true
+    vol_filter: true
+    vol_ma_period: 20
+    vol_min_ratio: 0.9
+    rsi_filter: false
+    # Regime gate (nếu strategy hỗ trợ)
+    regime_gate: true
+    adx_min: 20
+    adx_range_max: 18
+    block_range: true
+
+  VolumeProfilePOC:
+    profile_bars: 48
+    n_bins: 36
+    value_area_pct: 0.70
+    min_away_atr: 0.7
+    touch_pct: 0.002
+    first_test_only: false
+    use_va_filter: false
+    rr: 1.6
+    min_rr: 1.1
+    atr_period: 14
+    sl_buffer_atr: 0.55
+    min_atr_pct: 0.001
+    enable_long: true
+    enable_short: true
+    require_reject_candle: true
+    min_poc_vol_share: 0.04
+    regime_gate: true
+    adx_min: 20
+    adx_range_max: 18
+    block_range: true
+
+  DayConfluence:
+    min_score: 2
+    allow_trend: true
+    allow_range: false
+    enable_long: true
+    enable_short: true
+    rr: 1.4
+    adx_trend_min: 22
+    regime_gate: true
+    adx_min: 20
+    block_range: true
+
+signal_refine:
+  consensus_enabled: false
+  min_strategy_agree: 1
+  consensus_same_style: false
+  bias_trigger_enabled: false
+
+  # HTF: chặn long khi 4h down, short khi 4h up
+  htf_bias_enabled: true
+  htf_timeframe: "4h"
+  htf_ema_fast: 21
+  htf_ema_slow: 50
+
+  mtf_enabled: false
+  killzone_enabled: false
+
+ml_model_path: data/models/signal_filter.joblib
+ml_filter_enabled: false
+ml_collect_only: true
+ml_prob_threshold: 0.55
+
+log_file: logs/bot.log
+log_level: INFO

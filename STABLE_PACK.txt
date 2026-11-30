@@ -1,0 +1,34 @@
+STABLE PACK — regime_gate + chiến lược ổn định
+==============================================
+
+Chiến lược
+----------
+1. TrendFibVWAP      1h+4h  long+short  + regime_gate (ADX22/18)
+2. VolumeProfilePOC  1h+4h  long+short  + regime_gate
+3. DayConfluence     1h     long+short  (ADX trend riêng, allow_range=false)
+4. LiqSweepPDSupertrend 15m short-only  (tune st_factor 3.5)
+
+Regime gate
+-----------
+- up   → chỉ LONG
+- down → chỉ SHORT
+- range / ADX < 22 → không vào (TFV + VPOC)
+
+Cài
+---
+1. Copy agents/strategies/* vào bot (đè regime_gate, trend_fib_vwap,
+   volume_profile_poc, day_confluence, liq_sweep_pd_supertrend, …)
+2. Copy config/settings.yaml + config/risk.yaml (backup bản cũ trước)
+3. Giữ .env
+4. mode: testnet trước
+5. python main.py
+
+Discord
+-------
+!tfstrat TrendFibVWAP 1h 4h
+!strategy list
+!panel
+
+Tắt regime: strategy_params.<name>.regime_gate: false
+Nới gate: regime_adx_min: 20
+Siết: regime_adx_min: 25
