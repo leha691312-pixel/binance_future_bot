@@ -1,33 +1,82 @@
-# Risk — stable multi-regime (size vừa phải, DD control)
-max_open_positions: 6
-risk_per_trade_pct: 0.005
+# ====================== RISK — Multi-regime ======================
+max_position_pct: 0.10
 max_total_exposure_pct: 4.0
+max_open_positions: 6
+min_risk_reward: 1.2
+min_risk_reward_structure: 1.1
+max_daily_loss_pct: 0.03
+max_drawdown_pct: 0.15
+cooldown_seconds: 60
+
 default_leverage: 5
 max_leverage: 5
-min_risk_reward: 1.2
-max_daily_loss_pct: 0.03
-max_drawdown_pct: 0.18
-max_position_notional_pct: 0.25
 
-strategy_trade_style:
-  TrendFibVWAP: swing
-  VolumeProfilePOC: day
-  DayConfluence: day
-  LiqSweepPDSupertrend: scalp
+# Size nhỏ hơn A short-only (đa regime dễ chuỗi thua sideway sót)
+risk_per_trade_pct: 0.005
+atr_multiplier_sl: 1.8
+min_notional_usdt: 5
+
+kill_on_consecutive_losses: 7
+kill_on_api_error_rate: 0.40
+kill_on_high_volatility_atr: 4.0
+duplicate_window_seconds: 300
+max_hold_minutes: 2880
 
 hold_profiles:
   scalp:
-    max_hold_minutes: 240
+    max_hold_minutes: 180
   day:
     max_hold_minutes: 1440
   swing:
     max_hold_minutes: 4320
 
+strategy_trade_style:
+  TrendFibVWAP: swing
+  VolumeProfilePOC: day
+  DayConfluence: day
+  TrendPOCVWAP: swing
+  VWAPEMA9: day
+  Supertrend: day
+  SwingConfluence: swing
+  ScalpConfluence: scalp
+  LiqSweepPDSupertrend: scalp
+  MartinEMAPullback: day
+  EMARSIMACDDay: day
+
 dynamic_risk:
   enabled: true
-  dd_pause_pct: 0.22
-  reduce_size_dd_pct: 0.12
-  size_factor_when_dd: 0.5
+  dd_steps:
+    - {dd_pct: 0.05, mult: 0.75}
+    - {dd_pct: 0.10, mult: 0.5}
+    - {dd_pct: 0.15, mult: 0.3}
+    - {dd_pct: 0.22, mult: 0.0}
+  loss_streak_mult:
+    3: 0.8
+    5: 0.5
+    7: 0.3
+  atr_vol_scale: true
+  confidence_scale: true
+  exposure_scale: true
+  style_mult:
+    scalp: 0.7
+    day: 1.0
+    swing: 1.0
+  min_risk_pct: 0.002
+  max_risk_pct: 0.008
 
-# Snapshot max-hold (nếu risk_gate hỗ trợ)
-max_hold_check: true
+atr_profiles:
+  scalp:
+    atr_period: 14
+    atr_sl_mult: 1.35
+    sl_buffer_atr: 0.35
+  day:
+    atr_period: 14
+    atr_sl_mult: 1.75
+    sl_buffer_atr: 0.50
+  swing:
+    atr_period: 14
+    atr_sl_mult: 2.2
+    sl_buffer_atr: 0.60
+
+force_paper_on_startup: false
+require_manual_confirm_live: false
