@@ -399,6 +399,42 @@ class ExchangeWrapper:
         logger.info(f"[PAPER] Order filled: {symbol} {side} {amount} @ {fill_price:.6f}")
         return order
 
+
+    # Common valid USDT-M leverages (many alts reject odd values like 7, 9, 11)
+    _SAFE_LEVERAGES = (1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 50, 75, 100, 125)
+
+    def _snap_leverage(self, symbol: str, leverage: int) -> int:
+        """Snap to a leverage the symbol actually allows (brackets or safe list)."""
+        lev = max(1, int(leverage or 1))
+        max_allowed = None
+        try:
+            if self.exchange and hasattr(self.exchange, "fetch_leverage_tiers"):
+                tiers = self.exchange.fetch_leverage_tiers([symbol]) or {}
+                info = tiers.get(symbol) or tiers.get(symbol.replace(":USDT", "")) or []
+                caps = []
+                for row in info if isinstance(info, list) else []:
+                    for k in ("maxLeverage", "max_leverage", "leverage"):
+                        if row.get(k) is not None:
+                            try:
+                                caps.append(float(row[k]))
+                            except Exception:
+                                pass
+                if caps:
+                    max_allowed = int(max(caps))
+            if max_allowed is None and self.exchange and getattr(self.exchange, "markets", None):
+                m = self.exchange.market(symbol) or {}
+                lim = ((m.get("limits") or {}).get("leverage") or {})
+                if lim.get("max") is not None:
+                    max_allowed = int(float(lim["max"]))
+        except Exception as e:
+            logger.debug(f"leverage tiers {symbol}: {e}")
+        if max_allowed is not None:
+            lev = min(lev, max_allowed)
+        candidates = [x for x in self._SAFE_LEVERAGES if x <= lev]
+        if not candidates:
+            return 1
+        return candidates[-1]
+
     def set_leverage(self, symbol: str, leverage: int) -> bool:
         if self.mode == Mode.PAPER:
             return True
