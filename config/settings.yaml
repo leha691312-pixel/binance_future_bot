@@ -1,23 +1,27 @@
-# ============================================================
-# STABLE PACK — multi-regime + regime_gate tuned (adx 22/18)
-# Strategies: TrendFibVWAP, VolumeProfilePOC, DayConfluence,
-#             LiqSweepPDSupertrend (15m short)
-# ============================================================
-mode: testnet
-exchange: binance
-market_type: future
-margin_mode: cross
-default_leverage: 5
+# ====================== MULTI-REGIME SETTINGS ======================
+# Long + Short + HTF bias + DayConfluence
+# Regime: up → long only | down → short only | range → đứng ngoài (ADX)
+# mode: paper | testnet | live
 
-# Quét
-symbols: []
-top_n: 40
-quote: USDT
-excluded_symbols: []
+mode: live
+
+top_n: 200
+min_quote_volume_top: 500000
+
 timeframes:
-  - 15m
-  - 1h
-  - 4h
+  - "1h"
+  - "4h"
+
+scan_interval_seconds: 120
+scan_parallel: true
+scan_workers: 4
+margin_mode: cross
+excluded_symbols:
+- DASH/USDT:USDT
+- PTB/USDT:USDT
+- PUMPBTC/USDT:USDT
+- SLERF/USDT:USDT
+- 测试测试/USDT:USDT
 
 enabled_strategies:
   - TrendFibVWAP
@@ -26,11 +30,16 @@ enabled_strategies:
   - LiqSweepPDSupertrend
 
 strategy_timeframes:
-  TrendFibVWAP: [1h, 4h]
-  VolumeProfilePOC: [1h, 4h]
-  DayConfluence: [1h]
-  LiqSweepPDSupertrend: [15m]
-
+  TrendFibVWAP:
+  - 1h
+  - 4h
+  VolumeProfilePOC:
+  - 1h
+  - 4h
+  DayConfluence:
+  - 1h
+  LiqSweepPDSupertrend:
+  - 15m
 strategy_params:
   TrendFibVWAP:
     enable_long: true
@@ -54,7 +63,6 @@ strategy_params:
     regime_adx_min: 22
     regime_adx_range_max: 18
     regime_block_range: true
-
   VolumeProfilePOC:
     enable_long: true
     enable_short: true
@@ -72,7 +80,6 @@ strategy_params:
     regime_adx_min: 22
     regime_adx_range_max: 18
     regime_block_range: true
-
   DayConfluence:
     enable_long: true
     enable_short: true
@@ -81,7 +88,6 @@ strategy_params:
     min_score: 2
     rr: 1.5
     adx_trend_min: 22
-
   LiqSweepPDSupertrend:
     enable_long: false
     enable_short: true
@@ -100,32 +106,25 @@ strategy_params:
     sl_buffer_atr: 0.45
     min_atr_pct: 0.0012
 
-# Signal refine
 signal_refine:
-  enabled: true
+  consensus_enabled: false
+  min_strategy_agree: 1
+  consensus_same_style: false
+  bias_trigger_enabled: false
+
+  # HTF: chặn long khi 4h down, short khi 4h up
   htf_bias_enabled: true
   htf_timeframe: "4h"
   htf_ema_fast: 21
   htf_ema_slow: 50
-  consensus_enabled: false
-  bias_trigger_enabled: false
-  killzone_enabled: false
+
   mtf_enabled: false
+  killzone_enabled: false
 
-# ML: chỉ collect, không filter
-ml:
-  enabled: true
-  collect_only: true
-  filter_enabled: false
+ml_model_path: data/models/signal_filter.joblib
+ml_filter_enabled: false
+ml_collect_only: true
+ml_prob_threshold: 0.55
 
-# Discord / loop
-scan_interval_sec: 45
-status_interval_sec: 30
-discord:
-  enabled: true
-  command_prefix: "!"
-
-# Order style
-protective_orders:
-  tp_type: LIMIT
-  sl_type: STOP_MARKET
+log_file: logs/bot.log
+log_level: INFO
