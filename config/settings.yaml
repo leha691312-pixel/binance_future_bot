@@ -5,16 +5,17 @@
 
 mode: live
 
-top_n: 200
+top_n: 40
 min_quote_volume_top: 500000
 
 timeframes:
+  -"15m"
   - "1h"
   - "4h"
 
 scan_interval_seconds: 120
 scan_parallel: true
-scan_workers: 4
+scan_workers: 8
 margin_mode: cross
 excluded_symbols:
 - DASH/USDT:USDT
@@ -89,7 +90,7 @@ strategy_params:
     rr: 1.5
     adx_trend_min: 22
   LiqSweepPDSupertrend:
-    enable_long: false
+    enable_long: true
     enable_short: true
     atr_period: 14
     st_factor: 3.5
